@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkVault — Media & Link Directory</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/20">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">LinkVault</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Personal Link &amp; Media Directory</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnGithubHelp" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors" title="GitHub Pages Hosting Guide">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span class="hidden md:inline">GitHub Guide</span>
+        </button>
+        <button id="btnImport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors" title="Import JSON">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Import</span>
+        </button>
+        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition-colors" title="Export JSON">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+        <button id="btnAddLink" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/25 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Link</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <input id="fileImportInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Stats Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">Total Links</p>
+          <p id="statTotal" class="text-xl font-bold text-white mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-indigo-400">
+          <i data-lucide="link" class="w-4 h-4"></i>
+        </div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">Favorites</p>
+          <p id="statFavorites" class="text-xl font-bold text-white mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-amber-400">
+          <i data-lucide="star" class="w-4 h-4"></i>
+        </div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">Languages</p>
+          <p id="statLanguages" class="text-xl font-bold text-white mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-emerald-400">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+        </div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400">Categories</p>
+          <p id="statCategories" class="text-xl font-bold text-white mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400">
+          <i data-lucide="folder" class="w-4 h-4"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row gap-3">
+        <!-- Search -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="Search by title, tags, URL, or notes..." class="w-full pl-10 pr-9 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1" title="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Dropdown Filters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:w-auto">
+          <select id="filterCategory" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="all">All Categories</option>
+          </select>
+
+          <select id="filterLanguage" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="all">All Languages</option>
+          </select>
+
+          <select id="filterAudio" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="all">All Audio Types</option>
+            <option value="Original">Original</option>
+            <option value="Auto-Dubbed">Auto-Dubbed</option>
+            <option value="Subtitled">Subtitled</option>
+            <option value="Multi-Audio">Multi-Audio</option>
+          </select>
+
+          <select id="sortOrder" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="az">Title A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Secondary Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button id="btnToggleFavorites" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+            <span>Favorites Only</span>
+          </button>
+          <button id="btnResetFilters" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 transition-colors">
+            <span>Reset Filters</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="resultCount" class="text-xs text-slate-400">Showing 0 links</span>
+          <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+            <button id="btnViewGrid" type="button" class="p-1.5 rounded-md bg-slate-800 text-white" title="Grid View">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="btnViewList" type="button" class="p-1.5 rounded-md text-slate-400 hover:text-white" title="List View">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <button id="btnClearAll" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors" title="Manage / Clear Data">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Clear All</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Links Container -->
+    <section id="linksContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl p-10 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center mx-auto mb-3 text-slate-400">
+        <i data-lucide="inbox" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-base font-semibold text-white">No links match your view</h2>
+      <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">Add a new link or adjust your search and filter settings to see your saved items.</p>
+      <div class="mt-4 flex items-center justify-center gap-2">
+        <button id="btnEmptyAdd" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add New Link</span>
+        </button>
+        <button id="btnEmptyReset" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+          <span>Restore Sample Links</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Link Modal -->
+  <div id="linkModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-base font-semibold text-white">Add New Link</h2>
+        <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="linkForm" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input id="fieldId" type="hidden" />
+
+        <div>
+          <label for="fieldTitle" class="block text-xs font-medium text-slate-300 mb-1.5">Title <span class="text-rose-400">*</span></label>
+          <input id="fieldTitle" type="text" required placeholder="e.g., Web Development Full Course" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label for="fieldUrl" class="block text-xs font-medium text-slate-300 mb-1.5">URL <span class="text-rose-400">*</span></label>
+          <input id="fieldUrl" type="url" required placeholder="https://example.com/video" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fieldCategory" class="block text-xs font-medium text-slate-300 mb-1.5">Category</label>
+            <input id="fieldCategory" type="text" list="categorySuggestions" placeholder="e.g., Tutorials" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <datalist id="categorySuggestions">
+              <option value="Tutorials"></option>
+              <option value="Documentaries"></option>
+              <option value="Tech &amp; Code"></option>
+              <option value="Music"></option>
+              <option value="Entertainment"></option>
+              <option value="Reference"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label for="fieldLanguage" class="block text-xs font-medium text-slate-300 mb-1.5">Language</label>
+            <input id="fieldLanguage" type="text" list="languageSuggestions" placeholder="e.g., English" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <datalist id="languageSuggestions">
+              <option value="English"></option>
+              <option value="Hindi"></option>
+              <option value="Spanish"></option>
+              <option value="French"></option>
+              <option value="Japanese"></option>
+              <option value="German"></option>
+              <option value="Korean"></option>
+              <option value="Arabic"></option>
+              <option value="Portuguese"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fieldAudio" class="block text-xs font-medium text-slate-300 mb-1.5">Audio / Dubbing</label>
+            <select id="fieldAudio" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="Original">Original</option>
+              <option value="Auto-Dubbed">Auto-Dubbed</option>
+              <option value="Subtitled">Subtitled</option>
+              <option value="Multi-Audio">Multi-Audio</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldTags" class="block text-xs font-medium text-slate-300 mb-1.5">Tags (comma-separated)</label>
+            <input id="fieldTags" type="text" placeholder="e.g., 4k, guide, playlist" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldNotes" class="block text-xs font-medium text-slate-300 mb-1.5">Notes</label>
+          <textarea id="fieldNotes" rows="2" placeholder="Optional description or notes..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer select-none">
+          <input id="fieldFavorite" type="checkbox" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500" />
+          <span>Mark as Favorite</span>
+        </label>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-800">
+          <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-colors">Save Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Delete / Clear All) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-semibold text-white">Confirm Action</h3>
+          <p id="confirmMessage" class="text-sm text-slate-400 mt-1">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btnConfirmCancel" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Pages Hosting Modal -->
+  <div id="githubModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="github" class="w-5 h-5 text-white"></i>
+          <h2 class="text-base font-semibold text-white">Host on GitHub Pages</h2>
+        </div>
+        <button id="btnCloseGithubModal" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-300">
+        <p>This entire platform runs in a single static HTML file, making it ready for free hosting on GitHub Pages:</p>
+        <ol class="list-decimal list-inside space-y-2 text-slate-300">
+          <li>Create a new GitHub repository and upload this file named as <code class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 text-xs">index.html</code>.</li>
+          <li>Open your repository <strong>Settings &rarr; Pages</strong>, select the <code class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 text-xs">main</code> branch, and click <strong>Save</strong>.</li>
+          <li>Your links save automatically in your browser. Use <strong>Export</strong> and <strong>Import</strong> anytime to back up or move your collection across devices.</li>
+        </ol>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-950/50 border-t border-slate-800 flex justify-end">
+        <button id="btnDoneGithubModal" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastMsg">Done</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'linkvault_items_v1';
+
+      const SAMPLE_LINKS = [
+        {
+          id: 'sample-1',
+          title: 'MDN Web Docs — HTML & CSS Guide',
+          url: 'https://developer.mozilla.org/en-US/docs/Learn',
+          category: 'Tech & Code',
+          language: 'English',
+          audio: 'Original',
+          tags: ['web', 'docs', 'reference'],
+          notes: 'Comprehensive documentation and tutorials for building modern websites.',
+          favorite: true,
+          createdAt: Date.now() - 400000
+        },
+        {
+          id: 'sample-2',
+          title: 'GitHub Pages Official Documentation',
+          url: 'https://docs.github.com/en/pages',
+          category: 'Tutorials',
+          language: 'English',
+          audio: 'Subtitled',
+          tags: ['github', 'hosting', 'static'],
+          notes: 'Step-by-step instructions to publish static sites directly from a GitHub repo.',
+          favorite: false,
+          createdAt: Date.now() - 300000
+        },
+        {
+          id: 'sample-3',
+          title: 'TED Talks — Multi-Language Playlist',
+          url: 'https://www.ted.com/talks',
+          category: 'Documentaries',
+          language: 'Spanish',
+          audio: 'Auto-Dubbed',
+          tags: ['talks', 'ideas', 'education'],
+          notes: 'Curated talks available with multi-language subtitles and dubbed tracks.',
+          favorite: true,
+          createdAt: Date.now() - 200000
+        },
+        {
+          id: 'sample-4',
+          title: 'Blender Open Movies & Tutorials',
+          url: 'https://studio.blender.org/films/',
+          category: 'Entertainment',
+          language: 'Hindi',
+          audio: 'Multi-Audio',
+          tags: ['animation', '3d', 'open-source'],
+          notes: 'Open-source animated short films and production breakdowns.',
+          favorite: false,
+          createdAt: Date.now() - 100000
+        }
+      ];
+
+      let links = [];
+      let viewMode = 'grid';
+      let favoritesOnly = false;
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      // DOM Elements
+      const linksContainer = document.getElementById('linksContainer');
+      const emptyState = document.getElementById('emptyState');
+      const searchInput = document.getElementById('searchInput');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      const filterCategory = document.getElementById('filterCategory');
+      const filterLanguage = document.getElementById('filterLanguage');
+      const filterAudio = document.getElementById('filterAudio');
+      const sortOrder = document.getElementById('sortOrder');
+      const btnToggleFavorites = document.getElementById('btnToggleFavorites');
+      const btnResetFilters = document.getElementById('btnResetFilters');
+      const resultCount = document.getElementById('resultCount');
+      const btnViewGrid = document.getElementById('btnViewGrid');
+      const btnViewList = document.getElementById('btnViewList');
+
+      // Stats
+      const statTotal = document.getElementById('statTotal');
+      const statFavorites = document.getElementById('statFavorites');
+      const statLanguages = document.getElementById('statLanguages');
+      const statCategories = document.getElementById('statCategories');
+
+      // Modals
+      const linkModal = document.getElementById('linkModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const linkForm = document.getElementById('linkForm');
+      const fieldId = document.getElementById('fieldId');
+      const fieldTitle = document.getElementById('fieldTitle');
+      const fieldUrl = document.getElementById('fieldUrl');
+      const fieldCategory = document.getElementById('fieldCategory');
+      const fieldLanguage = document.getElementById('fieldLanguage');
+      const fieldAudio = document.getElementById('fieldAudio');
+      const fieldTags = document.getElementById('fieldTags');
+      const fieldNotes = document.getElementById('fieldNotes');
+      const fieldFavorite = document.getElementById('fieldFavorite');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const githubModal = document.getElementById('githubModal');
+      const fileImportInput = document.getElementById('fileImportInput');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              links = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          // Fallback to sample data if storage is unavailable
+        }
+        links = SAMPLE_LINKS.map(item => Object.assign({}, item));
+        saveToStorage();
+      }
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+        } catch (err) {
+          // Ignore storage quota / sandbox restriction errors
+        }
+      }
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2500);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getSafeHostname(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch (e) {
+          return url;
+        }
+      }
+
+      function updateFilterOptions() {
+        const currentCat = filterCategory.value;
+        const currentLang = filterLanguage.value;
+
+        const categories = Array.from(new Set(links.map(l => (l.category || 'General').trim()).filter(Boolean))).sort();
+        const languages = Array.from(new Set(links.map(l => (l.language || 'English').trim()).filter(Boolean))).sort();
+
+        filterCategory.innerHTML = '<option value="all">All Categories</option>' +
+          categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        filterLanguage.innerHTML = '<option value="all">All Languages</option>' +
+          languages.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+        if (categories.includes(currentCat)) filterCategory.value = currentCat;
+        if (languages.includes(currentLang)) filterLanguage.value = currentLang;
+
+        statTotal.textContent = String(links.length);
+        statFavorites.textContent = String(links.filter(l => l.favorite).length);
+        statLanguages.textContent = String(languages.length);
+        statCategories.textContent = String(categories.length);
+      }
+
+      function getFilteredLinks() {
+        const q = searchInput.value.trim().toLowerCase();
+        const cat = filterCategory.value;
+        const lang = filterLanguage.value;
+        const audio = filterAudio.value;
+        const sort = sortOrder.value;
+
+        const filtered = links.filter(item => {
+          if (favoritesOnly && !item.favorite) return false;
+          if (cat !== 'all' && (item.category || 'General') !== cat) return false;
+          if (lang !== 'all' && (item.language || 'English') !== lang) return false;
+          if (audio !== 'all' && (item.audio || 'Original') !== audio) return false;
+          if (q) {
+            const haystack = [
+              item.title,
+              item.url,
+              item.category,
+              item.language,
+              item.audio,
+              item.notes,
+              (item.tags || []).join(' ')
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sort === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
+          if (sort === 'az') return (a.title || '').localeCompare(b.title || '');
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        return filtered;
+      }
+
+      function render() {
+        updateFilterOptions();
+        const items = getFilteredLinks();
+
+        const hasActiveFilter = Boolean(
+          searchInput.value.trim() ||
+          filterCategory.value !== 'all' ||
+          filterLanguage.value !== 'all' ||
+          filterAudio.value !== 'all' ||
+          favoritesOnly
+        );
+        btnResetFilters.classList.toggle('hidden', !hasActiveFilter);
+        btnClearSearch.classList.toggle('hidden', !searchInput.value.trim());
+
+        resultCount.textContent = `Showing ${items.length} ${items.length === 1 ? 'link' : 'links'}`;
+
+        if (items.length === 0) {
+          linksContainer.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        linksContainer.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+
+        if (viewMode === 'grid') {
+          linksContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+        } else {
+          linksContainer.className = 'flex flex-col gap-3';
+        }
+
+        linksContainer.innerHTML = items.map(item => {
+          const safeTitle = escapeHtml(item.title);
+          const safeUrl = escapeHtml(item.url);
+          const safeHost = escapeHtml(getSafeHostname(item.url));
+          const safeCat = escapeHtml(item.category || 'General');
+          const safeLang = escapeHtml(item.language || 'English');
+          const safeAudio = escapeHtml(item.audio || 'Original');
+          const safeNotes = escapeHtml(item.notes || '');
+          const tagsHtml = (item.tags || []).slice(0, 4).map(t =>
+            `<span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-[11px] font-medium">#${escapeHtml(t)}</span>`
+          ).join('');
+
+          const audioBadgeColor = safeAudio === 'Auto-Dubbed'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+            : safeAudio === 'Multi-Audio'
+            ? 'bg-sky-500/15 text-sky-300 border-sky-500/25'
+            : safeAudio === 'Subtitled'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/25'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
+
+          return `
+            <article data-id="${escapeHtml(item.id)}" class="group bg-slate-900/85 hover:bg-slate-900 border border-slate-800/90 hover:border-indigo-500/40 rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition-all">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${safeCat}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">${safeLang}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${audioBadgeColor}">${safeAudio}</span>
+                  </div>
+                  <button type="button" data-action="favorite" class="p-1.5 rounded-lg hover:bg-slate-800 transition-colors ${item.favorite ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'}" title="Toggle Favorite">
+                    <i data-lucide="star" class="w-4 h-4 ${item.favorite ? 'fill-amber-400' : ''}"></i>
+                  </button>
+                </div>
+
+                <div>
+                  <h3 class="text-base font-semibold text-white leading-snug group-hover:text-indigo-300 transition-colors">${safeTitle}</h3>
+                  <p class="text-xs text-slate-400 mt-0.5 truncate">${safeHost}</p>
+                </div>
+
+                ${safeNotes ? `<p class="text-xs text-slate-300/90 line-clamp-2 leading-relaxed">${safeNotes}</p>` : ''}
+                ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${tagsHtml}</div>` : ''}
+              </div>
+
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white transition-colors">
+                  <span>Open Link</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+
+                <div class="flex items-center gap-1">
+                  <button type="button" data-action="copy" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="Copy URL">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-action="edit" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="Edit">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-action="delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Delete">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      }
+
+      function openLinkModal(editItem) {
+        if (editItem) {
+          modalTitle.textContent = 'Edit Link';
+          fieldId.value = editItem.id;
+          fieldTitle.value = editItem.title || '';
+          fieldUrl.value = editItem.url || '';
+          fieldCategory.value = editItem.category || '';
+          fieldLanguage.value = editItem.language || '';
+          fieldAudio.value = editItem.audio || 'Original';
+          fieldTags.value = (editItem.tags || []).join(', ');
+          fieldNotes.value = editItem.notes || '';
+          fieldFavorite.checked = Boolean(editItem.favorite);
+        } else {
+          modalTitle.textContent = 'Add New Link';
+          linkForm.reset();
+          fieldId.value = '';
+          fieldAudio.value = 'Original';
+        }
+        linkModal.classList.remove('hidden');
+        fieldTitle.focus();
+      }
+
+      function closeLinkModal() {
+        linkModal.classList.add('hidden');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        pendingConfirmAction = null;
+        confirmModal.classList.add('hidden');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Link copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link copied to clipboard');
+        } catch (e) {
+          showToast('Could not copy link');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Event Listeners
+      document.getElementById('btnAddLink').addEventListener('click', () => openLinkModal(null));
+      document.getElementById('btnEmptyAdd').addEventListener('click', () => openLinkModal(null));
+      document.getElementById('btnCloseModal').addEventListener('click', closeLinkModal);
+      document.getElementById('btnCancelModal').addEventListener('click', closeLinkModal);
+
+      document.getElementById('btnEmptyReset').addEventListener('click', () => {
+        links = SAMPLE_LINKS.map(item => Object.assign({}, item));
+        saveToStorage();
+        render();
+        showToast('Sample links restored');
+      });
+
+      linkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = fieldId.value.trim();
+        const title = fieldTitle.value.trim();
+        let url = fieldUrl.value.trim();
+        if (!/^https?:\/\//i.test(url)) {
+          url = 'https://' + url;
+        }
+        const category = fieldCategory.value.trim() || 'General';
+        const language = fieldLanguage.value.trim() || 'English';
+        const audio = fieldAudio.value;
+        const tags = fieldTags.value.split(',').map(t => t.trim()).filter(Boolean);
+        const notes = fieldNotes.value.trim();
+        const favorite = fieldFavorite.checked;
+
+        if (!title || !url) return;
+
+        if (id) {
+          const idx = links.findIndex(l => l.id === id);
+          if (idx !== -1) {
+            links[idx] = Object.assign({}, links[idx], {
+              title, url, category, language, audio, tags, notes, favorite
+            });
+            showToast('Link updated');
+          }
+        } else {
+          links.unshift({
+            id: 'link-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            title,
+            url,
+            category,
+            language,
+            audio,
+            tags,
+            notes,
+            favorite,
+            createdAt: Date.now()
+          });
+          showToast('Link added');
+        }
+
+        saveToStorage();
+        closeLinkModal();
+        render();
+      });
+
+      linksContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const card = btn.closest('article[data-id]');
+        if (!card) return;
+        const id = card.getAttribute('data-id');
+        const item = links.find(l => l.id === id);
+        if (!item) return;
+
+        const action = btn.getAttribute('data-action');
+        if (action === 'favorite') {
+          item.favorite = !item.favorite;
+          saveToStorage();
+          render();
+        } else if (action === 'copy') {
+          copyText(item.url);
+        } else if (action === 'edit') {
+          openLinkModal(item);
+        } else if (action === 'delete') {
+          openConfirm('Delete Link', `Remove "${item.title}" from your directory?`, () => {
+            links = links.filter(l => l.id !== id);
+            saveToStorage();
+            render();
+            showToast('Link deleted');
+          });
+        }
+      });
+
+      searchInput.addEventListener('input', render);
+      btnClearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        render();
+      });
+      filterCategory.addEventListener('change', render);
+      filterLanguage.addEventListener('change', render);
+      filterAudio.addEventListener('change', render);
+      sortOrder.addEventListener('change', render);
+
+      btnToggleFavorites.addEventListener('click', () => {
+        favoritesOnly = !favoritesOnly;
+        btnToggleFavorites.classList.toggle('bg-amber-500/15', favoritesOnly);
+        btnToggleFavorites.classList.toggle('border-amber-500/40', favoritesOnly);
+        btnToggleFavorites.classList.toggle('text-amber-300', favoritesOnly);
+        render();
+      });
+
+      btnResetFilters.addEventListener('click', () => {
+        searchInput.value = '';
+        filterCategory.value = 'all';
+        filterLanguage.value = 'all';
+        filterAudio.value = 'all';
+        favoritesOnly = false;
+        btnToggleFavorites.classList.remove('bg-amber-500/15', 'border-amber-500/40', 'text-amber-300');
+        render();
+      });
+
+      btnViewGrid.addEventListener('click', () => {
+        viewMode = 'grid';
+        btnViewGrid.className = 'p-1.5 rounded-md bg-slate-800 text-white';
+        btnViewList.className = 'p-1.5 rounded-md text-slate-400 hover:text-white';
+        render();
+      });
+
+      btnViewList.addEventListener('click', () => {
+        viewMode = 'list';
+        btnViewList.className = 'p-1.5 rounded-md bg-slate-800 text-white';
+        btnViewGrid.className = 'p-1.5 rounded-md text-slate-400 hover:text-white';
+        render();
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (links.length === 0) return;
+        openConfirm('Clear All Links', 'This will remove all saved links from this browser. Export a JSON backup first if needed.', () => {
+          links = [];
+          saveToStorage();
+          render();
+          showToast('All links cleared');
+        });
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        closeConfirm();
+      });
+
+      // Export JSON
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(links, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'linkvault-links.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported linkvault-links.json');
+      });
+
+      // Import JSON
+      document.getElementById('btnImport').addEventListener('click', () => {
+        fileImportInput.value = '';
+        fileImportInput.click();
+      });
+
+      fileImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data)) {
+              showToast('Invalid JSON format');
+              return;
+            }
+            const validItems = data.filter(x => x && typeof x.title === 'string' && typeof x.url === 'string').map(x => ({
+              id: x.id || ('link-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+              title: x.title.trim(),
+              url: x.url.trim(),
+              category: (x.category || 'General').trim(),
+              language: (x.language || 'English').trim(),
+              audio: x.audio || 'Original',
+              tags: Array.isArray(x.tags) ? x.tags : [],
+              notes: x.notes || '',
+              favorite: Boolean(x.favorite),
+              createdAt: x.createdAt || Date.now()
+            }));
+            links = validItems.concat(links);
+            saveToStorage();
+            render();
+            showToast(`Imported ${validItems.length} links`);
+          } catch (err) {
+            showToast('Could not parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // GitHub Modal
+      document.getElementById('btnGithubHelp').addEventListener('click', () => githubModal.classList.remove('hidden'));
+      document.getElementById('btnCloseGithubModal').addEventListener('click', () => githubModal.classList.add('hidden'));
+      document.getElementById('btnDoneGithubModal').addEventListener('click', () => githubModal.classList.add('hidden'));
+
+      // Close modals on backdrop click
+      [linkModal, confirmModal, githubModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
+
+      // Init
+      loadFromStorage();
+      render();
+    })();
+  </script>
+</body>
+</html>
